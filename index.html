@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ミニゲーム一覧</title>
+<link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F2;
+    --card: #FFFFFF;
+    --accent1: #FF7E5F;
+    --accent2: #FEB47B;
+    --accent3: #6EC6CA;
+    --tag-body: #FFD6C0;
+    --tag-body-text: #C05030;
+    --tag-mind: #C8EDF0;
+    --tag-mind-text: #2A7F84;
+    --tag-creative: #E8D5F5;
+    --tag-creative-text: #7A3FA0;
+    --tag-team: #D5F0D5;
+    --tag-team-text: #2A7A2A;
+    --text: #333333;
+    --sub: #888888;
+    --shadow: rgba(255,126,95,0.12);
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–bg);
+font-family: ‘Zen Kaku Gothic New’, sans-serif;
+color: var(–text);
+min-height: 100vh;
+padding-bottom: 40px;
+}
+
+header {
+background: linear-gradient(135deg, var(–accent1), var(–accent2));
+padding: 28px 20px 24px;
+text-align: center;
+position: sticky;
+top: 0;
+z-index: 10;
+box-shadow: 0 4px 16px rgba(255,126,95,0.25);
+}
+
+header h1 {
+font-family: ‘Kosugi Maru’, sans-serif;
+font-size: 1.4rem;
+color: #fff;
+letter-spacing: 0.05em;
+}
+
+header p {
+font-size: 0.78rem;
+color: rgba(255,255,255,0.85);
+margin-top: 4px;
+}
+
+.filter-bar {
+display: flex;
+gap: 8px;
+padding: 14px 16px;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+background: var(–bg);
+border-bottom: 1px solid #F0E8E0;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+flex-shrink: 0;
+padding: 6px 14px;
+border-radius: 20px;
+border: 2px solid #E0D8D0;
+background: #fff;
+font-size: 0.78rem;
+font-family: ‘Zen Kaku Gothic New’, sans-serif;
+cursor: pointer;
+transition: all 0.2s;
+color: var(–sub);
+}
+.filter-btn.active {
+background: var(–accent1);
+color: #fff;
+border-color: var(–accent1);
+}
+
+.count-bar {
+padding: 10px 16px 0;
+font-size: 0.78rem;
+color: var(–sub);
+}
+
+.list {
+padding: 12px 16px 0;
+display: flex;
+flex-direction: column;
+gap: 14px;
+}
+
+.card {
+background: var(–card);
+border-radius: 16px;
+padding: 18px 18px 16px;
+box-shadow: 0 4px 18px var(–shadow);
+border-left: 5px solid var(–accent1);
+animation: fadeUp 0.35s ease both;
+}
+
+.card[data-cat=“体を動かす系”] { border-left-color: #FF7E5F; }
+.card[data-cat=“頭を使う系”]   { border-left-color: #6EC6CA; }
+.card[data-cat=“創造・表現系”] { border-left-color: #B388FF; }
+.card[data-cat=“チーム協力系”] { border-left-color: #66BB6A; }
+
+.card-top {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 10px;
+}
+
+.game-name {
+font-family: ‘Kosugi Maru’, sans-serif;
+font-size: 1.05rem;
+color: var(–text);
+line-height: 1.4;
+flex: 1;
+}
+
+.tag {
+flex-shrink: 0;
+font-size: 0.7rem;
+font-weight: 700;
+padding: 4px 10px;
+border-radius: 20px;
+white-space: nowrap;
+}
+.tag-体を動かす系 { background: var(–tag-body);    color: var(–tag-body-text); }
+.tag-頭を使う系   { background: var(–tag-mind);    color: var(–tag-mind-text); }
+.tag-創造・表現系 { background: var(–tag-creative); color: var(–tag-creative-text); }
+.tag-チーム協力系 { background: var(–tag-team);    color: var(–tag-team-text); }
+
+.desc {
+font-size: 0.85rem;
+line-height: 1.7;
+color: #555;
+border-top: 1px dashed #EEE6DE;
+padding-top: 10px;
+}
+
+.meta {
+display: flex;
+gap: 12px;
+margin-top: 10px;
+font-size: 0.75rem;
+color: var(–sub);
+}
+
+.prep {
+margin-top: 6px;
+font-size: 0.75rem;
+color: #aaa;
+}
+
+.empty {
+text-align: center;
+color: var(–sub);
+padding: 40px 20px;
+font-size: 0.9rem;
+}
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(10px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <h1>🎮 ミニゲーム一覧</h1>
+  <p>対象：小学3〜5年生 ／ 全25種類</p>
+</header>
+
+<div class="filter-bar" id="filterBar">
+  <button class="filter-btn active" data-filter="すべて">すべて</button>
+  <button class="filter-btn" data-filter="体を動かす系">🏃 体を動かす系</button>
+  <button class="filter-btn" data-filter="頭を使う系">🧠 頭を使う系</button>
+  <button class="filter-btn" data-filter="創造・表現系">🎨 創造・表現系</button>
+  <button class="filter-btn" data-filter="チーム協力系">🤝 チーム協力系</button>
+</div>
+
+<div class="count-bar" id="countBar"></div>
+<div class="list" id="gameList"></div>
+
+<script>
+const games = [
+  // 体を動かす系
+  {
+    name: "新聞紙じゃんけん",
+    cat: "体を動かす系",
+    desc: "新聞紙の上に立ってじゃんけんをし、負けたら新聞紙を半分に折って小さくしていく。最後まで落ちずに立っていられたら勝ち！バランス感覚が試される。",
+    people: "2〜20人", time: "5〜10分", prep: "新聞紙"
+  },
+  {
+    name: "なんでもバスケット",
+    cat: "体を動かす系",
+    desc: "フルーツバスケットのアレンジ版。鬼が「○○な人！」と条件を言い、当てはまる人が席を移動する。条件は何でもOKなので子供たちが自由に発想できる。",
+    people: "8〜20人", time: "10〜20分", prep: "椅子（人数分マイナス1）"
+  },
+  {
+    name: "しっぽ取りゲーム",
+    cat: "体を動かす系",
+    desc: "腰に紐やリボンを「しっぽ」として垂らし、全員が走り回りながらお互いのしっぽを取り合う。最後まで自分のしっぽを守りながら相手のしっぽを多く取った人が勝ち。",
+    people: "6〜20人", time: "10〜15分", prep: "紐またはリボン（人数分）"
+  },
+  {
+    name: "風船バレー",
+    cat: "体を動かす系",
+    desc: "風船をできるだけ長く床に落とさないように全員でつないでいく。ルールを変えて「頭だけ」「右手だけ」などの縛りを加えると難易度アップ。チームで盛り上がれる。",
+    people: "4〜15人", time: "5〜10分", prep: "風船"
+  },
+  {
+    name: "ジェスチャーゲーム",
+    cat: "体を動かす系",
+    desc: "お題を声や文字を使わず体の動きだけで表現し、チームメンバーに当ててもらう。動物・スポーツ・乗り物など、子供が知っているお題で盛り上がる。",
+    people: "4〜20人", time: "10〜20分", prep: "お題カード"
+  },
+  {
+    name: "ボール送りリレー",
+    cat: "体を動かす系",
+    desc: "チームで一列に並び、ボールを頭の上・股の下を交互に使って後ろに送っていくリレー。落としたら最初からやり直し。チームの連携と素早さが勝負のカギ。",
+    people: "6〜20人", time: "10〜15分", prep: "ボール（チーム数分）"
+  },
+
+  // 頭を使う系
+  {
+    name: "絵しりとり",
+    cat: "頭を使う系",
+    desc: "絵を描いてしりとりをつなげるゲーム。言葉は使わず、絵だけで次の人に伝えるのがポイント。うまく伝わらないハプニングも盛り上がりのひとつ！",
+    people: "4〜10人", time: "10〜15分", prep: "紙・ペン"
+  },
+  {
+    name: "記憶力カルタ",
+    cat: "頭を使う系",
+    desc: "絵カードを並べて記憶し、裏返した後で同じ絵を見つける神経衰弱。子供向けにアレンジしたオリジナルカードを使用。集中力と記憶力を楽しく鍛える。",
+    people: "2〜6人", time: "15〜25分", prep: "カード"
+  },
+  {
+    name: "なぞなぞ大会",
+    cat: "頭を使う系",
+    desc: "出題者が順番になぞなぞを出し、最初に正解した人が次の出題者になる。小学生向けのなぞなぞ本を使うか、子供自身がなぞなぞを考えてきてもOK。",
+    people: "4〜20人", time: "15〜25分", prep: "なぞなぞ本（任意）"
+  },
+  {
+    name: "ワードウルフ",
+    cat: "頭を使う系",
+    desc: "全員にお題が配られるが、1人だけ違うお題を持つ「ウルフ」がいる。会話しながらウルフを探し出すゲーム。ウルフは自分がウルフだとバレないように話すのがポイント。",
+    people: "4〜8人", time: "15〜20分", prep: "お題カード"
+  },
+  {
+    name: "20の質問",
+    cat: "頭を使う系",
+    desc: "出題者が頭の中で動物・食べ物・キャラクターなどを思い浮かべ、みんなが「はい／いいえ」で答えられる質問を20回以内してその正体を当てる。論理的な思考力が育つ。",
+    people: "4〜15人", time: "10〜20分", prep: "不要"
+  },
+  {
+    name: "連想ゲーム",
+    cat: "頭を使う系",
+    desc: "「夏といえば？」「夏→海→魚→…」と連想した言葉をつないでいく。テンポよく答えられなかったり、前の人と同じ言葉を言ったらアウト。語彙力と反射神経が試される。",
+    people: "4〜15人", time: "10〜15分", prep: "不要"
+  },
+  {
+    name: "クイズバトル",
+    cat: "頭を使う系",
+    desc: "理科・社会・スポーツ・マンガなど子供が好きなジャンルのクイズを出し合う。チーム対抗にすると盛り上がる。子供自身がクイズを作ってきてもOK。",
+    people: "4〜20人", time: "15〜25分", prep: "クイズ問題"
+  },
+  {
+    name: "数字当てゲーム（ハイ＆ロー）",
+    cat: "頭を使う系",
+    desc: "出題者が1〜100の間で数字を決め、他の人が予想して「もっと大きい（ハイ）」「もっと小さい（ロー）」のヒントをもとに正解を絞り込む。何回で当てられるか競う。",
+    people: "2〜10人", time: "5〜10分", prep: "不要"
+  },
+
+  // 創造・表現系
+  {
+    name: "伝言ドローイング",
+    cat: "創造・表現系",
+    desc: "お題を見た1番目の人が絵を描き、次の人はその絵を見てまた絵で伝えていく。最初と最後でどれだけ変わっているか比べるのが爆笑ポイント。",
+    people: "5〜15人", time: "10〜15分", prep: "紙・ペン"
+  },
+  {
+    name: "即興劇チャレンジ",
+    cat: "創造・表現系",
+    desc: "「宇宙人が学校に来た」「給食が突然消えた」などのお題を引いて、グループでその場で短い劇を作って発表する。セリフも動きもすべて即興。笑いが絶えない。",
+    people: "4〜12人", time: "20〜30分", prep: "お題カード"
+  },
+  {
+    name: "似顔絵リレー",
+    cat: "創造・表現系",
+    desc: "グループで1枚の紙を回しながら、1人が「目だけ」「鼻だけ」「口だけ」と顔のパーツを担当して描いていく。完成した似顔絵を見ながらみんなで大笑い。",
+    people: "3〜8人", time: "10〜15分", prep: "紙・ペン"
+  },
+  {
+    name: "新聞紙ファッションショー",
+    cat: "創造・表現系",
+    desc: "新聞紙・ガムテープ・はさみだけを使ってグループで衣装を作り、最後にファッションショーで発表する。デザインや工夫を競い合う創造力全開のゲーム。",
+    people: "4〜15人", time: "25〜35分", prep: "新聞紙・ガムテープ・はさみ"
+  },
+  {
+    name: "1分間スピーチ",
+    cat: "創造・表現系",
+    desc: "「好きな食べ物」「将来の夢」「最近びっくりしたこと」などのお題でひとり1分間話す。聞いている人はリアクションしながら聴く。度胸と表現力が育つ。",
+    people: "4〜20人", time: "20〜30分", prep: "お題カード・タイマー"
+  },
+  {
+    name: "音当てゲーム",
+    cat: "創造・表現系",
+    desc: "目を閉じて聴こえてくる音（拍手・足踏み・物を叩く音など）を体で表現したり言葉で当てたりする。出題者は身近な物を使って音を作る。集中力と想像力を使う。",
+    people: "4〜15人", time: "10〜15分", prep: "音を出せる身近な物"
+  },
+
+  // チーム協力系
+  {
+    name: "人間知恵の輪",
+    cat: "チーム協力系",
+    desc: "全員が手をつないで輪を作り、その手を離さずに絡まった輪をほどいていく。声を掛け合いながら協力することが大切。全員が向き合えたらクリア！",
+    people: "6〜15人", time: "10〜20分", prep: "不要"
+  },
+  {
+    name: "新聞紙タワー",
+    cat: "チーム協力系",
+    desc: "新聞紙とテープだけを使って、できるだけ高いタワーを立てるチャレンジ。設計・役割分担・実行をチームで話し合いながら進める。どのチームが一番高く作れるか競争。",
+    people: "3〜5人×複数チーム", time: "20〜30分", prep: "新聞紙・テープ"
+  },
+  {
+    name: "伝言ゲーム",
+    cat: "チーム協力系",
+    desc: "一列に並んで最初の人が次の人に耳打ちでメッセージを伝えていく定番ゲーム。最後の人が発表すると最初と全然違う言葉になっていることも。難しいお題ほど盛り上がる。",
+    people: "6〜20人", time: "10〜15分", prep: "お題メモ"
+  },
+  {
+    name: "目隠し迷路ナビ",
+    cat: "チーム協力系",
+    desc: "1人が目隠しをして、パートナーが言葉だけで障害物を避けながらゴールまで誘導する。「3歩前に進んで、右に曲がって」など、正確な言葉で伝える力と信頼関係が育つ。",
+    people: "2人1組", time: "15〜20分", prep: "アイマスク・障害物（コーンなど）"
+  },
+  {
+    name: "みんなで30秒ぴったり",
+    cat: "チーム協力系",
+    desc: "目を閉じて「ちょうど30秒だと思ったら手を挙げる」チャレンジ。個人でやった後にチーム全員の平均を出し、チーム対抗でどのチームが一番近いか競う。ほのぼのとした盛り上がりに。",
+    people: "4〜20人", time: "10〜15分", prep: "タイマー"
+  }
+];
+
+function render(filter) {
+  const list = document.getElementById('gameList');
+  const countBar = document.getElementById('countBar');
+  const filtered = filter === 'すべて' ? games : games.filter(g => g.cat === filter);
+
+  countBar.textContent = `${filtered.length}件`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="empty">該当するゲームがありません</p>';
+    return;
+  }
+
+  list.innerHTML = filtered.map((g, i) => `
+    <div class="card" data-cat="${g.cat}" style="animation-delay:${i * 0.04}s">
+      <div class="card-top">
+        <div class="game-name">${g.name}</div>
+        <span class="tag tag-${g.cat}">${g.cat}</span>
+      </div>
+      <div class="desc">${g.desc}</div>
+      <div class="meta">
+        <span>👥 ${g.people}</span>
+        <span>⏱ ${g.time}</span>
+      </div>
+      <div class="prep">🎒 準備物：${g.prep}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('filterBar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render(btn.dataset.filter);
+});
+
+render('すべて');
+</script>
+
+</body>
+</html>
